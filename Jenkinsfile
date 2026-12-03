@@ -1,84 +1,82 @@
-pipeline
-{
+
+pipeline {
     agent any
 
-    tools
-    {
+    tools {
         maven 'Maven_3.8.2'
     }
 
-    triggers
-    {
-        pollSCM('* * * * *')
+    triggers {
+        pollSCM('H/2 * * * *')
     }
 
-    options
-    {
-        timestamps()
-        buildDiscarder(logRotator(artifactDaysToKeepStr: '', artifactNumToKeepStr: '5', daysToKeepStr: '', numToKeepStr: '5'))
+    environment {
+        TOMCAT_URL = 'http://127.0.0.1:8080'
+        APP_CONTEXT = '/sample'
+        WAR_FILE = 'target/maven-web-application.war'
     }
 
-    stages
-    {
-        stage('Checkout Code from GitHub')
-        {
-            steps()
-            {
-                git branch: 'development', credentialsId: '957b543e-6f77-4cef-9aec-82e9b0230975', url: 'https://github.com/devopstrainingblr/maven-web-application-1.git'
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
             }
         }
 
-        stage('Build Project')
-        {
-            steps()
-            {
-                sh "mvn clean package"
+        stage('Build') {
+            steps {
+                sh 'mvn -B clean package'
             }
         }
 
-        stage('Execute SonarQube Report')
-        {
-            steps()
-            {
-                sh "mvn clean sonar:sonar"
+        stage('Verify WAR') {
+            steps {
+                sh '''
+                    test -f "$WAR_FILE"
+                    ls -lh "$WAR_FILE"
+                '''
             }
         }
 
-        stage('Upload Artifacts to Sonatype Nexus')
-        {
-            steps()
-            {
-                sh "mvn clean deploy"
-            }
-        }
+        stage('Deploy to Tomcat') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'tomcat-deploy',
+                        usernameVariable: 'TOMCAT_USER',
+                        passwordVariable: 'TOMCAT_PASS'
+                    )
+                ]) {
+                    sh '''
+                        set +x
 
-        stage('Deploy Application to Tomcat')
-        {
-            steps()
-            {
-                sshagent(['bfe1b3c1-c29b-4a4d-b97a-c068b7748cd0'])
-                {
-                    sh "scp -o StrictHostKeyChecking=no target/maven-web-application.war ec2-user@35.154.190.162:/opt/apache-tomcat-9.0.50/webapps/"
+                        curl --fail --silent --show-error \
+                          --user "$TOMCAT_USER:$TOMCAT_PASS" \
+                          --upload-file "$WAR_FILE" \
+                          "$TOMCAT_URL/manager/text/deploy?path=$APP_CONTEXT&update=true"
+                    '''
                 }
             }
         }
+
+        stage('Verify Deployment') {
+            steps {
+                sh '''
+                    curl --fail --silent --show-error \
+                      "$TOMCAT_URL$APP_CONTEXT/"
+                '''
+            }
+        }
     }
 
-    post
-    {
-        success
-        {
-            emailext to: 'devopstrainingblr@gmail.com,mithuntechnologies@yahoo.com',
-            subject: "Pipeline Build is Over Build # is ${env.BUILD_NUMBER} and Build Status is ${currentBuild.result}",
-            body: "Pipeline Build is Over Build # is ${env.BUILD_NUMBER} and Build Status is ${currentBuild.result}",
-            replyTo: 'devopstrainingblr@gmail.com'
+    post {
+        success {
+            echo 'SUCCESS: Application deployed to Tomcat!'
         }
-        failure
-        {
-            emailext to: 'devopstrainingblr@gmail.com,mithuntechnologies@yahoo.com',
-            subject: "Pipeline Build is Over Build # is ${env.BUILD_NUMBER} and Build Status is ${currentBuild.result}",
-            body: "Pipeline Build is Over Build # is ${env.BUILD_NUMBER} and Build Status is ${currentBuild.result}",
-            replyTo: 'devopstrainingblr@gmail.com'
+
+        failure {
+            echo 'FAILED: Check Jenkins Console Output.'
         }
     }
 }
