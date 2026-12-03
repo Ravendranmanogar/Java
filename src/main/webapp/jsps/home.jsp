@@ -157,7 +157,7 @@
 
             I have hands-on experience working with AWS cloud
             infrastructure, Linux administration, Docker,
-            Jenkins and CI/CD pipeline automation.
+            Jenkins and CI/CD pipeline automation and Maven to automate the build Process.
 
             I enjoy building, automating and deploying applications
             using modern DevOps tools and cloud technologies.
