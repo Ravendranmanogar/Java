@@ -169,7 +169,7 @@
         <h2>Technical Skills</h2>
 
         <ul>
-            <li><b>Cloud Platform:</b> AWS EC2, EBS, S3, IAM, Elastic IP, Security Groups</li>
+            <li><b>Cloud Platform:</b> AWS EC2, EBS, S3, IAM, VPC, Elastic IP, Security Groups</li>
 
             <li><b>DevOps Tools:</b> Jenkins, Docker</li>
 
