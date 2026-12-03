@@ -2,10 +2,6 @@
 pipeline {
     agent any
 
-    tools {
-        maven 'Maven_3.8.2'
-    }
-
     triggers {
         pollSCM('H/2 * * * *')
     }
