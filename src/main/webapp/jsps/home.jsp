@@ -142,7 +142,7 @@
     <h1>Ravendran Manogar</h1>
     <h2>Cloud & DevOps Engineer</h2>
     <p>Computer Science and Engineering Graduate | 2026</p>
-    <p>AWS | Linux | Jenkins | Docker | CI/CD | Kubernetes</p>
+    <p>AWS | Linux | Jenkins | Docker | CI/CD </p>
 </div>
 
 <div class="container">
@@ -171,7 +171,7 @@
         <ul>
             <li><b>Cloud Platform:</b> AWS EC2, EBS, S3, IAM, Elastic IP, Security Groups</li>
 
-            <li><b>DevOps Tools:</b> Jenkins, Docker, Kubernetes</li>
+            <li><b>DevOps Tools:</b> Jenkins, Docker</li>
 
             <li><b>Build Tools:</b> Maven</li>
 
@@ -182,8 +182,6 @@
             <li><b>Version Control:</b> Git and GitHub</li>
 
             <li><b>Operating System:</b> Linux, Amazon Linux</li>
-
-            <li><b>Programming:</b> Java, JavaScript, Python</li>
         </ul>
     </div>
 
